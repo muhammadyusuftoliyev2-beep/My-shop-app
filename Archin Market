@@ -1,0 +1,95 @@
+MyShopApp/
+ ├── App.js
+ ├── index.js
+ ├── package.json
+ ├── android/      (GitHub Actions orqali APK yig‘iladi)
+ ├── .github/
+ │    └── workflows/
+ │         └── build.ymlimport React, { useState } from 'react';
+import { View, Text, Button, StyleSheet } from 'react-native';
+
+export default function App() {
+  const [page, setPage] = useState("home");
+
+  const renderPage = () => {
+    switch(page) {
+      case "home": return <Text style={styles.txt}>🏠 Bosh sahifa</Text>;
+      case "search": return <Text style={styles.txt}>🔍 Qidiruv</Text>;
+      case "catalog": return <Text style={styles.txt}>📂 Katalog</Text>;
+      case "cart": return <Text style={styles.txt}>🛒 Savat</Text>;
+      case "wishlist": return <Text style={styles.txt}>❤️ Istaklar</Text>;
+      case "profile": return <Text style={styles.txt}>👤 Profil</Text>;
+      default: return <Text style={styles.txt}>🏠 Bosh sahifa</Text>;
+    }
+  };
+
+  return (
+    <View style={styles.container}>
+      {renderPage()}
+      <View style={styles.menu}>
+        <Button title="Home" onPress={() => setPage("home")} />
+        <Button title="Search" onPress={() => setPage("search")} />
+        <Button title="Catalog" onPress={() => setPage("catalog")} />
+        <Button title="Cart" onPress={() => setPage("cart")} />
+        <Button title="Wishlist" onPress={() => setPage("wishlist")} />
+        <Button title="Profile" onPress={() => setPage("profile")} />
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  menu: { flexDirection: 'row', justifyContent: 'space-around', width: '100%', marginTop: 20 },
+  txt: { fontSize: 22, fontWeight: 'bold' }
+});import { AppRegistry } from 'react-native';
+import App from './App';
+import { name as appName } from './app.json';
+
+AppRegistry.registerComponent(appName, () => App);{
+  "name": "MyShopApp",
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "start": "react-native start",
+    "android": "react-native run-android",
+    "ios": "react-native run-ios"
+  },
+  "dependencies": {
+    "react": "18.2.0",
+    "react-native": "0.72.0"
+  }
+}name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: |
+          npm install -g react-native-cli
+          npm install
+
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew assembleRelease
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v3
+        with:
+          name: MyShopApp
+          path: android/app/build/outputs/apk/release/app-release.apk
